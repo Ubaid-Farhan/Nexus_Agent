@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { assetUrl } from '../../lib/api';
 import { useParallax } from '../../lib/useParallax';
@@ -7,8 +7,9 @@ import Link from '../../components/Link';
 import { CastStack, Skeleton } from '../ui';
 import { btnClass } from '../../lib/ui';
 import Art from '../Art';
+import Curtain from './Curtain';
 
-const ROTATE_MS = 7000;
+const rise = (opened, d) => ({ initial: { opacity: 0, y: 28 }, animate: opened ? { opacity: 1, y: 0 } : {}, transition: { duration: 0.9, delay: d, ease: [0.22, 1, 0.36, 1] } });
 
 function firstSentence(text = '') {
   const t = text.replace(/\s+/g, ' ').trim();
@@ -18,16 +19,11 @@ function firstSentence(text = '') {
 
 export default function Hero({ status, scenarios, onRetry }) {
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const onOpen = useCallback(() => setOpened(true), []);
   const parallax = useParallax(16);
   const worlds = scenarios;
   const active = worlds[i % Math.max(worlds.length, 1)];
-
-  useEffect(() => {
-    if (worlds.length < 2 || paused) return;
-    const t = setTimeout(() => setI((n) => (n + 1) % worlds.length), ROTATE_MS);
-    return () => clearTimeout(t);
-  }, [i, worlds.length, paused]);
 
   const art = active?.background_image ? assetUrl(active.background_image) : null;
   const watchable = active?.completedRuns?.[0];
@@ -46,26 +42,31 @@ export default function Hero({ status, scenarios, onRetry }) {
       </motion.div>
       <div className="absolute inset-0 bg-linear-to-r from-ink via-ink/70 to-ink/10" />
       <div className="absolute inset-0 bg-linear-to-t from-ink via-transparent to-ink/60" />
+      {/* Stage light: a soft cone from above, brightest where the cast stands */}
+      <motion.div aria-hidden="true" className="absolute inset-0 pointer-events-none mix-blend-screen"
+        initial={{ opacity: 0 }} animate={{ opacity: opened ? 1 : 0 }} transition={{ duration: 1.6, delay: 0.8 }}
+        style={{ background: 'radial-gradient(38% 70% at 68% 0%, rgb(255 236 214 / 0.16), transparent 70%)' }} />
+      <Curtain ready={status !== 'loading'} onOpen={onOpen} />
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 md:px-8 pb-10 md:pb-14 pt-32">
-        <h1 className="font-display font-extrabold tracking-tight leading-[0.95] text-[clamp(2.75rem,8vw,6.5rem)] max-w-4xl">
+      <div className="relative z-20 mx-auto w-full max-w-6xl px-5 md:px-8 pb-10 md:pb-14 pt-32">
+        <motion.h1 {...rise(opened, 0.9)} className="font-display font-extrabold tracking-tight leading-[0.95] text-[clamp(2.75rem,8vw,6.5rem)] max-w-4xl">
           Give it a seed.<br />Watch a cast of AI characters live&nbsp;it.
-        </h1>
-        <p className="mt-6 max-w-xl text-lg text-bone/80 leading-relaxed">
+        </motion.h1>
+        <motion.p {...rise(opened, 1.05)} className="mt-6 max-w-xl text-lg text-bone/80 leading-relaxed">
           Describe a situation and its people. A Director, a cast with memories and goals, and a Reviewer play it out, turn by turn, in Roman Urdu or English.
-        </p>
+        </motion.p>
 
-        <div className="mt-8 flex flex-wrap gap-3">
+        <motion.div {...rise(opened, 1.2)} className="mt-8 flex flex-wrap gap-3">
           {watchable ? (
             <Link to={href('/play', { scenario: active.id, run: watchable.id })} className={btnClass('primary', 'lg')}>Watch a story</Link>
           ) : (
             <Link to={href('/play', active ? { scenario: active.id } : {})} className={btnClass('primary', 'lg')}>{active ? 'Start a story' : 'Open the player'}</Link>
           )}
           <Link to="/create" className={btnClass('quiet', 'lg')}>Write your own</Link>
-        </div>
+        </motion.div>
 
         {/* Live caption: the seed of whichever world is on screen, set like a film subtitle */}
-        <div className="mt-12 min-h-28 md:min-h-24" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <motion.div {...rise(opened, 1.35)} className="mt-12 min-h-28 md:min-h-24">
           {status === 'loading' && <Skeleton className="h-20 max-w-2xl" />}
           {status === 'offline' && (
             <div className="max-w-2xl border-l-2 border-gulabi pl-4">
@@ -85,18 +86,18 @@ export default function Hero({ status, scenarios, onRetry }) {
               <CastStack characters={active.characters} size={40} />
             </div>
           )}
-        </div>
+        </motion.div>
 
         {worlds.length > 1 && (
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2" role="tablist" aria-label="Featured worlds">
+          <motion.div {...rise(opened, 1.5)} className="mt-8 flex flex-wrap gap-x-6 gap-y-2" role="tablist" aria-label="Now showing">
             {worlds.map((w, idx) => (
-              <button key={w.id} role="tab" aria-selected={idx === i % worlds.length} onClick={() => { setI(idx); setPaused(true); }}
+              <button key={w.id} role="tab" aria-selected={idx === i % worlds.length} onClick={() => setI(idx)}
                 className={`relative pb-2 text-sm font-medium transition-colors ${idx === i % worlds.length ? 'text-white' : 'text-mute hover:text-bone'}`}>
                 {w.title}
                 <span className={`absolute left-0 bottom-0 h-0.5 bg-gulabi transition-all duration-500 ${idx === i % worlds.length ? 'w-full' : 'w-0'}`} />
               </button>
             ))}
-          </div>
+          </motion.div>
         )}
       </div>
     </section>

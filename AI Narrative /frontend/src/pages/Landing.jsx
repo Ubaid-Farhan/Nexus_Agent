@@ -8,7 +8,6 @@ import Worlds from '../components/landing/Worlds';
 import Pipeline from '../components/landing/Pipeline';
 import Studio from '../components/landing/Studio';
 import Features from '../components/landing/Features';
-import Intro from '../components/landing/Intro';
 
 function Nav() {
   const [solid, setSolid] = useState(false);
@@ -39,7 +38,6 @@ export default function Landing() {
   return (
     <div className="bg-ink text-bone">
       <a href="#worlds" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:p-2">Skip to worlds</a>
-      <Intro ready={status !== 'loading'} />
       <Nav />
       <main>
         <Hero status={status} scenarios={scenarios} onRetry={retry} />

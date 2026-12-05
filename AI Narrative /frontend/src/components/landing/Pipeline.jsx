@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { assetUrl, getJson } from '../../lib/api';
 import Art from '../Art';
+import { btnClass } from '../../lib/ui';
 
 // "How a scene gets made", told on a real world: its art, its cast and a real line from a saved run.
 // Wide screens pin the stage and scrolling walks one turn through the engine; small screens tap.
@@ -173,7 +174,6 @@ export default function Pipeline({ scenarios = [] }) {
   const world = useMemo(() => scenarios.find((w) => w.background_image && w.characters?.length) ?? scenarios[0], [scenarios]);
   const sample = useSampleTurn(world);
   const [active, setActive] = useState(0);
-  const [manual, setManual] = useState(false);
   const wide = useWide();
   const track = useRef(null);
   const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end end'] });
@@ -184,16 +184,8 @@ export default function Pipeline({ scenarios = [] }) {
     setActive((a) => (a === next ? a : next));
   });
 
-  // On small screens the stage plays the turn by itself until someone taps a step.
-  useEffect(() => {
-    if (wide || manual) return undefined;
-    const t = setTimeout(() => setActive((a) => (a + 1) % STEPS.length), 3200);
-    return () => clearTimeout(t);
-  }, [active, manual, wide]);
-
   const pick = (idx) => {
     setActive(idx);
-    setManual(true);
     if (wide && track.current) {
       const top = track.current.offsetTop;
       const span = track.current.offsetHeight - window.innerHeight;
@@ -247,6 +239,9 @@ export default function Pipeline({ scenarios = [] }) {
                 ))}
               </div>
               <p className="mt-3 text-bone/75 leading-relaxed min-h-18" aria-live="polite">{STEPS[active].does}</p>
+              <button onClick={() => pick((active + 1) % STEPS.length)} className={`mt-3 ${btnClass('quiet', 'sm')}`}>
+                {active === STEPS.length - 1 ? 'Watch it again' : `Next: ${STEPS[active + 1].name}`}
+              </button>
             </div>
           </div>
         </div>
