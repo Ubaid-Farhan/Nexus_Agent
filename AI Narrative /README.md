@@ -1,10 +1,10 @@
-# Multi-Agent Narrative System
+# AI Narrative Engine
 
-**AI characters that argue, bargain, cry, bribe and improvise their way through a live street scene. Every run is a new story.**
+**A multi-agent story platform that can run any scenario. Every run is a new story.**
 
-You describe a situation, for example *a rickshaw hits a BMW on Shahrah-e-Faisal, Karachi*. A cast of autonomous LLM agents plays it out turn by turn. Each agent has its own psychology, memory, goals and inventory. A **Director** agent narrates the scene and decides who speaks next, a **Reviewer** agent rejects lines that don't sound real, and the scene streams live to a web player with a different voice for each character.
+You describe a situation, for example *a rickshaw hits a BMW on Shahrah-e-Faisal, Karachi*. A cast of autonomous LLM agents plays it out turn by turn, orchestrated with **LangGraph**. Each character agent has its own psychology, memory, goals and inventory. A **Director** agent narrates the scene and decides who speaks next, a **Reviewer** agent rejects lines that don't sound real, and the scene streams live to a web player (Roman Urdu or English) with a different TTS voice for each character.
 
-Everything the agents see (story, characters, personas, prompts, settings, images) is stored in **Postgres** and edited in an **admin panel**, with full version history. An AI can write a whole new scenario from a single sentence. **Every story run is recorded step by step**: each narration, dialogue with the character's hidden reasoning, reviewer verdict, action, world state and LLM prompt. Completed runs are replayed when the LLM is down.
+Scenarios are data, not code: story, characters, personas, prompts, settings and images are stored in **Postgres** and edited in an **admin studio**, with full version history. Any story and any cast will work, and an AI can write a whole new scenario from a single sentence. **Every story run is saved and can be replayed**: each narration, dialogue with the character's hidden reasoning, reviewer verdict, action, world state and LLM prompt is recorded, and completed runs are replayed when the LLM is down.
 
 ---
 
@@ -463,7 +463,6 @@ Included scenarios: **The Rickshaw Accident** (default), **Khaali Degche Aur Hun
 ├── frontend/                   React 19 + Vite + Tailwind 4 + Framer Motion
 │   └── src/  App.jsx (player) · admin/AdminApp.jsx (scenario editor) · admin/RunsView.jsx (Stories) · lib/api.js
 ├── Dockerfile                  API container (port 7860, e.g. Hugging Face Spaces)
-├── Technical_Report.md         Technical report (design and evaluation notes)
 └── .env.example                All configuration options
 ```
 

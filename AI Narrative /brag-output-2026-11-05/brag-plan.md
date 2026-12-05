@@ -49,7 +49,7 @@ One Karachi traffic jam. Four stubborn characters. A story engine that argues ba
 - Audio-coupled moments: start-story click at 3.8s; soft twist reveal around 10.5s; restrained logo accent at 20.0s.
 - Restraint rule: no sound under every text beat and no voiceover.
 
-## Nine-question planning rubric
+## Nine-question planning checklist
 1. App: a live, multi-agent scene/story engine with player and admin panel.
 2. Strongest claim: every run is a new story; characters have psychology, memory, goals and inventory.
 3. Visual hook: illustrated Karachi street scene against the actual dark player shell.
