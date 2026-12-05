@@ -7,7 +7,7 @@ export default function Logo({ to = '/' }) {
         <rect width="32" height="32" rx="8" fill="#e8336d" />
         <path d="M8 22V10l8 7 8-7v12" fill="none" stroke="#0d0c13" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span>AI Narrative Engine</span>
+      <span className="whitespace-nowrap text-[0.95rem] sm:text-base">AI Narrative Engine</span>
     </Link>
   );
 }

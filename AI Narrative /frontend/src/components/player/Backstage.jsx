@@ -38,7 +38,7 @@ export default function Backstage({ story, index, charByKey }) {
                 </p>
               )}
             </Row>
-            {turn.twist && <Row label="Twist" tone="var(--color-haldi)">{typeof turn.twist === 'string' ? turn.twist : JSON.stringify(turn.twist)}</Row>}
+            {turn.twist && <Row label="Twist" tone="var(--color-bone)">{typeof turn.twist === 'string' ? turn.twist : JSON.stringify(turn.twist)}</Row>}
             <Row label={`Character: ${turn.speaker}`} tone={accentFor(charByKey[turn.character]?.color)}>
               {turn.decision && <p className="font-mono text-xs text-mute mb-1">decision: {String(turn.decision)}</p>}
               {turn.reasoning && <p className="mb-2 font-voice italic text-bone/75">{turn.reasoning}</p>}
@@ -46,7 +46,7 @@ export default function Backstage({ story, index, charByKey }) {
             </Row>
             {turn.rejected_dialogue && <Row label="Rejected first draft" tone="var(--color-gulabi)"><span className="line-through decoration-gulabi/60">{turn.rejected_dialogue}</span></Row>}
             {review && (
-              <Row label="Reviewer" tone={review.approved === false ? 'var(--color-gulabi)' : 'var(--color-teal)'}>
+              <Row label="Reviewer" tone={review.approved === false ? 'var(--color-gulabi)' : 'var(--color-bone)'}>
                 {review.approved === false ? 'Sent back for a rewrite.' : 'Approved.'}
                 {Array.isArray(review.issues) && review.issues.length > 0 && <ul className="mt-1 list-disc pl-4 text-bone/75">{review.issues.map((x, n) => <li key={n}>{String(x)}</li>)}</ul>}
               </Row>

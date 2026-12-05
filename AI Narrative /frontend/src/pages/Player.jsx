@@ -319,7 +319,7 @@ export default function Player({ params }) {
                     <span className="font-display font-bold" style={{ color: accent }}>{turn.speaker}</span>
                     {speaking && <Wave className="text-bone/70" />}
                     {typeof guesses[index] === 'string' && (
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${guesses[index] === turn.character ? 'bg-teal/20 text-teal' : 'bg-white/10 text-bone/70'}`}>
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${guesses[index] === turn.character ? 'bg-bone text-ink' : 'bg-white/10 text-bone/70'}`}>
                         {guesses[index] === turn.character ? 'You called it' : `You guessed ${charByKey[guesses[index]]?.name ?? 'someone else'}`}
                       </span>
                     )}
@@ -346,7 +346,8 @@ export default function Player({ params }) {
                   </p>
                   {answered.length > 0 && <p className="mt-5 text-bone/80">You read the Director right {correct} of {answered.length} times.</p>}
                   <div className="mt-8 flex flex-wrap gap-3">
-                    <button onClick={() => { setIndex(-1); }} className={btnClass('primary')}>Watch again</button>
+                    <button onClick={() => { setIndex(-1); }} className={btnClass('quiet')}>Watch again</button>
+                    {story.runId && <a href={href('/book', { run: story.runId })} target="_blank" rel="noreferrer" className={btnClass('primary')}>Download as a book</a>}
                     {story.runId && <Link to={href('/compare', { scenario: scenarioId, a: story.runId })} className={btnClass('quiet')}>Compare with another run</Link>}
                     <button onClick={toLobby} className={btnClass('quiet')}>Saved stories</button>
                   </div>
@@ -377,6 +378,7 @@ export default function Player({ params }) {
             <button onClick={() => setSpeed((s) => SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length])} aria-label={`Speed ${speed}x, change`} className={`${btnClass('quiet', 'sm')} tabular-nums`}>{speed}x</button>
             <button onClick={() => setGuess((g) => !g)} aria-pressed={guess} className={btnClass(guess ? 'primary' : 'quiet', 'sm')}>Guess{guess && answered.length > 0 ? ` ${correct}/${answered.length}` : ''}</button>
             <button onClick={share} className={btnClass('quiet', 'sm')} disabled={!story.runId}>Share moment</button>
+            {story.runId && <a href={href('/book', { run: story.runId })} target="_blank" rel="noreferrer" className={btnClass('quiet', 'sm')}>Book (PDF)</a>}
             <span className="flex-1" />
             <button onClick={() => setPanel((p) => (p === 'transcript' ? null : 'transcript'))} aria-pressed={panel === 'transcript'} className={btnClass(panel === 'transcript' ? 'primary' : 'quiet', 'sm')}>Transcript</button>
             <button onClick={() => setPanel((p) => (p === 'backstage' ? null : 'backstage'))} aria-pressed={panel === 'backstage'} className={btnClass(panel === 'backstage' ? 'primary' : 'quiet', 'sm')}>Backstage</button>

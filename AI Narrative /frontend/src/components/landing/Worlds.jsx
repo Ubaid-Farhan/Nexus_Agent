@@ -3,17 +3,15 @@ import { href } from '../../lib/router';
 import Link from '../../components/Link';
 import { CastStack, Skeleton } from '../ui';
 import { btnClass } from '../../lib/ui';
-import Tilt from '../Tilt';
 import Art from '../Art';
 
 function Poster({ world }) {
   const art = world.background_image ? assetUrl(world.background_image) : null;
   const watch = world.completedRuns?.[0];
   return (
-    <Tilt className="min-w-[78%] snap-start sm:min-w-0 rounded-2xl">
-    <article className="group relative flex flex-col h-full overflow-hidden rounded-2xl bg-night border border-white/8">
+    <article className="group relative flex flex-col min-w-[78%] snap-start sm:min-w-0 overflow-hidden rounded-2xl bg-night border border-white/8 transition-[translate,border-color] duration-300 hover:-translate-y-0.5 hover:border-white/20">
       <Link to={href('/play', { scenario: world.id })} className="relative block aspect-4/5 overflow-hidden" aria-label={`Open ${world.title}`}>
-        <Art src={art} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        <Art src={art} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
         <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/30 to-transparent" />
         <div className="absolute bottom-0 inset-x-0 p-5">
           <h3 className="font-display font-bold text-2xl leading-tight">{world.title}</h3>
@@ -36,7 +34,21 @@ function Poster({ world }) {
         </div>
       </div>
     </article>
-    </Tilt>
+  );
+}
+
+// The empty slot at the end of the shelf: the next world is the visitor's.
+function NextWorld() {
+  return (
+    <Link to="/create" className="group relative flex flex-col justify-end min-w-[78%] snap-start sm:min-w-0 min-h-[28rem] overflow-hidden rounded-2xl border border-dashed border-white/20 hover:border-gulabi/60 p-6 transition-colors">
+      <Art src="/art/next-world.jpg" loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-40 transition-transform duration-700 group-hover:scale-[1.03]" fallbackClass="hidden" />
+      <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/60 to-transparent" />
+      <div className="relative">
+        <p className="font-display font-extrabold text-3xl leading-tight">Your world here</p>
+        <p className="mt-2 text-bone/70">Write two lines. Get a cast, a setting and a story in about a minute.</p>
+        <span className={`mt-5 inline-flex ${btnClass('primary', 'sm')}`}>Write a story</span>
+      </div>
+    </Link>
   );
 }
 
@@ -50,9 +62,10 @@ export default function Worlds({ status, scenarios, onRetry }) {
         </p>
       </div>
 
-      <div className={`mt-12 flex gap-4 overflow-x-auto snap-x pb-4 -mx-5 px-5 sm:mx-0 sm:px-0 sm:overflow-visible sm:grid sm:grid-cols-2 ${scenarios.length === 2 ? 'lg:max-w-3xl' : 'lg:grid-cols-3'}`}>
+      <div className={`mt-12 flex gap-4 overflow-x-auto snap-x pb-4 -mx-5 px-5 sm:mx-0 sm:px-0 sm:overflow-visible sm:grid sm:grid-cols-2 lg:grid-cols-3`}>
         {status === 'loading' && [0, 1, 2].map((n) => <Skeleton key={n} className="h-[28rem] min-w-[78%] sm:min-w-0" />)}
         {status === 'ready' && scenarios.map((w) => <Poster key={w.id} world={w} />)}
+        {status === 'ready' && <NextWorld />}
       </div>
 
       {status === 'offline' && (

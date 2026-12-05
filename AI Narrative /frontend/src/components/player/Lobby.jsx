@@ -28,12 +28,13 @@ function SavedRuns({ scenarioId, version, onPlay, onContinue }) {
         <li key={run.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white/5 border border-white/10 p-3">
           <div className="flex-1 min-w-40">
             <p className="text-sm font-semibold">Run #{run.id}
-              <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${run.complete ? 'bg-teal/15 text-teal' : 'bg-haldi/15 text-haldi'}`}>{run.complete ? 'Finished' : 'Unfinished'}</span>
+              <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${run.complete ? 'bg-bone/15 text-bone' : 'border border-white/15 text-mute'}`}>{run.complete ? 'Finished' : 'Unfinished'}</span>
             </p>
             <p className="text-xs text-mute mt-0.5">{run.turn_count} turns, {langLabel(run.language)}, {formatDate(run.started_at)}</p>
           </div>
           <div className="flex gap-2">
             <button onClick={() => onPlay(run)} className={btnClass('quiet', 'sm')}>Watch</button>
+            <a href={href('/book', { run: run.id })} target="_blank" rel="noreferrer" className={btnClass('quiet', 'sm')}>Book</a>
             {run.can_continue && !run.complete && <button onClick={() => onContinue(run)} className={btnClass('primary', 'sm')}>Continue</button>}
           </div>
         </li>
@@ -63,7 +64,7 @@ export default function Lobby({ scenarioInfo, scenarioId, language, setLanguage,
               <legend className="text-sm text-mute mb-2">Story language</legend>
               <div className="inline-flex rounded-full bg-white/8 p-1">
                 {[['urdu', 'Roman Urdu'], ['english', 'English']].map(([key, label]) => (
-                  <label key={key} className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-haldi ${language === key ? 'bg-bone text-ink' : 'text-bone/80 hover:text-white'}`}>
+                  <label key={key} className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-bone ${language === key ? 'bg-bone text-ink' : 'text-bone/80 hover:text-white'}`}>
                     <input type="radio" name="lang" className="sr-only" checked={language === key} onChange={() => setLanguage(key)} />
                     {label}
                   </label>
@@ -73,7 +74,7 @@ export default function Lobby({ scenarioInfo, scenarioId, language, setLanguage,
 
             <div>
               <button onClick={onNew} disabled={loading || !scenarioId} className={`${btnClass('primary', 'lg')} w-full`}>
-                {loading ? 'Writing the story' : 'Write a new story'}
+                {loading ? 'Starting the story' : 'Start a new story with this cast'}
               </button>
               <p className="mt-2 text-xs text-mute">The characters write a fresh story every time. The first scene can take up to a minute.</p>
               {error && <p role="alert" className="mt-3 text-sm text-gulabi">{error}</p>}
@@ -83,7 +84,10 @@ export default function Lobby({ scenarioInfo, scenarioId, language, setLanguage,
               <h2 className="font-display font-bold text-lg mb-3">Saved stories</h2>
               <SavedRuns scenarioId={scenarioId} version={version} onPlay={onPlay} onContinue={onContinue} />
             </div>
-            <Link to={href('/compare', { scenario: scenarioId })} className="inline-block text-sm text-bone/70 hover:text-white underline underline-offset-4">Compare two runs</Link>
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              <Link to="/create" className="inline-block text-sm text-bone/70 hover:text-white underline underline-offset-4">Write your own world</Link>
+              <Link to={href('/compare', { scenario: scenarioId })} className="inline-block text-sm text-bone/70 hover:text-white underline underline-offset-4">Compare two runs</Link>
+            </div>
           </div>
         </div>
       </div>

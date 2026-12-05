@@ -14,8 +14,8 @@ export function Avatar({ character, size = 40, ring = false, className = '' }) {
     );
   }
   return (
-    <span role="img" aria-label={character?.name ?? ''} style={{ ...style, background: color, fontSize: size * 0.38 }}
-      className={`rounded-full shrink-0 inline-flex items-center justify-center font-display font-bold text-ink ${className}`}>
+    <span role="img" aria-label={character?.name ?? ''} style={{ ...style, background: '#2a2638', fontSize: size * 0.38 }}
+      className={`rounded-full shrink-0 inline-flex items-center justify-center font-display font-bold text-bone ${className}`}>
       {initialsOf(character?.name)}
     </span>
   );

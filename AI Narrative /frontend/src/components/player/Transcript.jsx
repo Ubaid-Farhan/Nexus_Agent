@@ -37,7 +37,7 @@ export default function Transcript({ story, index, charByKey, characters, filter
       })}
       {story?.conclusion && !filter && (
         <li className="rounded-lg p-3 bg-white/6">
-          <span className="text-sm font-semibold text-haldi">Ending</span>
+          <span className="text-sm font-semibold text-bone">Ending</span>
           <span className="mt-1 block text-sm text-bone/85 leading-relaxed font-voice italic">{story.conclusion}</span>
         </li>
       )}

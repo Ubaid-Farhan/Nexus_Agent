@@ -13,10 +13,29 @@ export function useTTS(scenarioId, speakerNameOf) {
       audioRef.current.pause();
       audioRef.current = null;
     }
+    window.speechSynthesis?.cancel();
     setStatus('idle');
   }, []);
 
   useEffect(() => stop, [stop]);
+
+  // Browser speech (Web Speech API). Each character gets a stable pitch/rate so voices differ.
+  const browserSpeak = useCallback((text, characterKey, token) => new Promise((resolve) => {
+    const synth = window.speechSynthesis;
+    if (!synth) { setStatus('idle'); resolve(false); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    const voices = synth.getVoices();
+    u.voice = voices.find((v) => /hi-IN|ur-PK|ur-IN/i.test(v.lang)) ?? voices.find((v) => /en-IN/i.test(v.lang)) ?? null;
+    let h = 0;
+    for (const ch of String(characterKey ?? '')) h = (h * 31 + ch.charCodeAt(0)) % 997;
+    u.pitch = 0.8 + (h % 5) * 0.1;
+    u.rate = 0.95 + (h % 3) * 0.05;
+    u.onend = () => { if (token === tokenRef.current) setStatus('idle'); resolve(token === tokenRef.current); };
+    u.onerror = () => { if (token === tokenRef.current) setStatus('idle'); resolve(false); };
+    setStatus('speaking');
+    synth.cancel();
+    synth.speak(u);
+  }), []);
 
   // Resolves true when the clip played to the end, false if stopped/failed.
   const speak = useCallback(async (text, characterKey) => {
@@ -31,8 +50,9 @@ export function useTTS(scenarioId, speakerNameOf) {
       if (!res.ok) throw new Error('tts');
       blobUrl = URL.createObjectURL(await res.blob());
     } catch {
-      if (token === tokenRef.current) setStatus('idle');
-      return false;
+      // Server voice unavailable: fall back to the browser's own speech engine.
+      if (token !== tokenRef.current) return false;
+      return browserSpeak(text, characterKey, token);
     }
     if (token !== tokenRef.current) { URL.revokeObjectURL(blobUrl); return false; }
     const audio = new Audio(blobUrl);
@@ -48,7 +68,7 @@ export function useTTS(scenarioId, speakerNameOf) {
       setStatus('speaking');
       audio.play().catch(() => done(false));
     });
-  }, [stop, scenarioId, speakerNameOf]);
+  }, [stop, scenarioId, speakerNameOf, browserSpeak]);
 
   return { status, speak, stop };
 }

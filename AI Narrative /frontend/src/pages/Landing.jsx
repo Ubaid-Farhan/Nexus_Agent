@@ -26,7 +26,7 @@ function Nav() {
           <a href="#worlds" className="px-3 py-2 text-bone/80 hover:text-white">Worlds</a>
           <a href="#how" className="hidden sm:block px-3 py-2 text-bone/80 hover:text-white">How it works</a>
           <a href="#studio" className="hidden sm:block px-3 py-2 text-bone/80 hover:text-white">Studio</a>
-          <Link to="/admin" className={btnClass('quiet', 'sm')}>Open studio</Link>
+          <Link to="/create" className={btnClass('primary', 'sm')}>Write a story</Link>
         </div>
       </nav>
     </header>
@@ -44,7 +44,7 @@ export default function Landing() {
       <main>
         <Hero status={status} scenarios={scenarios} onRetry={retry} />
         <Worlds status={status} scenarios={scenarios} onRetry={retry} />
-        <Pipeline />
+        <Pipeline scenarios={scenarios} />
         <Studio />
         <Features />
       </main>

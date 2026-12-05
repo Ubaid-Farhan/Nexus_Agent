@@ -2,7 +2,7 @@
 
 /* ── Design tokens ──────────────────────────────────────────────
    Night-ink surfaces, bone text, one loud accent (gulabi — the pink of
-   Karachi truck art). Haldi (turmeric) and teal are used only for state. */
+   Karachi truck art). Everything else is ink, bone and their tints. */
 @theme {
   --color-ink: #0d0c13;
   --color-night: #15131f;
@@ -11,8 +11,6 @@
   --color-mute: #a29db3;
   --color-gulabi: #e8336d;
   --color-gulabi-deep: #b81f52;
-  --color-haldi: #f4b63a;
-  --color-teal: #19b5a5;
 
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
@@ -47,7 +45,7 @@ body {
 button { font-family: inherit; cursor: pointer; }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-haldi);
+  outline: 2px solid var(--color-bone);
   outline-offset: 2px;
 }
 
@@ -60,4 +58,28 @@ button { font-family: inherit; cursor: pointer; }
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ── Book (screen + print) ─────────────────────────────────────── */
+.book .page {
+  width: min(148mm, 100%);
+  min-height: 210mm;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+  border-radius: 4px;
+}
+.book .page-cover { height: 210mm; }
+.book .paper { background: #f4efe6; color: #1d1824; padding: 16mm 14mm; }
+
+@media print {
+  @page { size: A5; margin: 15mm 13mm 16mm; background: #f4efe6; }
+  @page cover { margin: 0; }
+  html, body { background: #f4efe6 !important; }
+  body * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-print { display: none !important; }
+  .book-root { background: #f4efe6 !important; }
+  .book { padding: 0 !important; gap: 0 !important; display: block !important; }
+  .book .page { width: auto; min-height: 0; box-shadow: none; border-radius: 0; break-after: page; }
+  .book .paper { padding: 0; }
+  .book .page-cover { page: cover; width: 148mm; height: 210mm; }
+  .book .turn, .book .chapter-head { break-inside: avoid; }
 }

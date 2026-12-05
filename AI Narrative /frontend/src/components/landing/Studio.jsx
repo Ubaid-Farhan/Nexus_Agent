@@ -1,46 +1,50 @@
-import Link from '../../components/Link';
+import { useState } from 'react';
+import { href, navigate } from '../../lib/router';
 import { btnClass } from '../../lib/ui';
 
-const CAST_EXAMPLE = [
-  { name: 'Biryani caterer', color: '#f4b63a', goal: 'Get paid before the guests notice' },
-  { name: 'Bride’s uncle', goal: 'Save face in front of the in-laws' },
-  { name: 'Groom’s mother', goal: 'Find a reason to be offended' },
+const SPARKS = [
+  'Shaadi mein biryani khatam ho gayi, baraat abhi aa rahi hai',
+  'Lift mein phanse chaar padosi, aur ek ke paas bijli ka bill hai',
+  'A night bus breaks down on the way to Murree',
 ];
 
+// The landing's call to write: a real seed box that carries the text into /create.
 export default function Studio() {
-  return (
-    <section id="studio" className="mx-auto max-w-6xl px-5 md:px-8 py-24 scroll-mt-16 grid lg:grid-cols-2 gap-12 items-center">
-      <div>
-        <h2 className="font-display font-extrabold tracking-tight text-4xl md:text-5xl leading-tight">Write the next world in minutes</h2>
-        <p className="mt-4 text-lg text-bone/75 leading-relaxed max-w-lg">
-          Describe a situation in a sentence. The studio drafts the setting, the cast, their goals and voices. Edit anything, keep every version, export it, and it shows up here as a new world.
-        </p>
-        <ul className="mt-6 space-y-2 text-bone/85">
-          {['Draft a full scenario from a one-line brief', 'Edit characters, prompts, voices and portraits', 'Version history with one-click restore', 'Import and export scenarios as JSON'].map((t) => (
-            <li key={t} className="flex gap-3"><span aria-hidden="true" className="mt-2.5 size-1.5 rounded-full bg-gulabi shrink-0" />{t}</li>
-          ))}
-        </ul>
-        <div className="mt-8"><Link to="/admin" className={btnClass('primary', 'lg')}>Open the studio</Link></div>
-        <p className="mt-3 text-sm text-mute">The studio is password protected.</p>
-      </div>
+  const [seed, setSeed] = useState('');
+  const go = (e) => { e.preventDefault(); navigate(href('/create', { seed: seed.trim() })); };
 
-      {/* Illustration of the authoring flow, with an example brief (not live data) */}
-      <div className="rounded-2xl border border-white/10 bg-night p-5 md:p-6 shadow-2xl" role="img" aria-label="Example of the studio: a brief turns into a drafted cast">
-        <p className="text-xs text-mute">Example brief</p>
-        <div className="mt-2 rounded-xl bg-ink border border-white/10 p-4 font-voice italic text-lg leading-snug">
-          The biryani runs out at a wedding in Faisalabad, halfway through the baraat.
-        </div>
-        <div className="my-4 flex items-center gap-3 text-xs text-mute" aria-hidden="true">
-          <span className="h-px flex-1 bg-white/10" /> drafted in about a minute <span className="h-px flex-1 bg-white/10" />
-        </div>
-        <ul className="space-y-2">
-          {CAST_EXAMPLE.map((c) => (
-            <li key={c.name} className="flex items-center gap-3 rounded-xl bg-dusk/70 p-3">
-              <span className="grid place-items-center size-9 rounded-full font-display font-bold text-ink" style={{ background: c.color }}>{c.name[0]}</span>
-              <div className="min-w-0"><p className="font-semibold leading-tight">{c.name}</p><p className="text-sm text-mute truncate">{c.goal}</p></div>
+  return (
+    <section id="studio" className="relative scroll-mt-16 overflow-hidden border-y border-white/5 bg-night">
+      <img src="/art/studio-wall.jpg" alt="" aria-hidden="true" onError={(e) => { e.currentTarget.style.display = 'none'; }}
+        className="absolute inset-0 w-full h-full object-cover opacity-25" />
+      <div className="absolute inset-0 bg-linear-to-b from-night via-night/80 to-night" />
+
+      <div className="relative mx-auto max-w-4xl px-5 md:px-8 py-28 text-center">
+        <h2 className="font-display font-extrabold tracking-tight text-[clamp(2.4rem,6vw,4.5rem)] leading-[0.95]">Your story next.</h2>
+        <p className="mt-5 text-lg text-bone/75 max-w-xl mx-auto">
+          Write a place, a problem and who is there. The engine builds the world and its cast in about a minute, then you watch them play it.
+        </p>
+
+        <form onSubmit={go} className="mt-10 mx-auto max-w-2xl flex flex-col sm:flex-row gap-3 rounded-2xl sm:rounded-full bg-ink/80 border border-white/10 p-2 focus-within:border-gulabi/60">
+          <label htmlFor="studio-seed" className="sr-only">Your story seed</label>
+          <input id="studio-seed" value={seed} onChange={(e) => setSeed(e.target.value)}
+            placeholder="Exam hall mein light chali gayi..."
+            className="flex-1 bg-transparent outline-none px-4 h-12 font-voice italic text-lg placeholder:text-bone/35" />
+          <button type="submit" className={btnClass('primary', 'lg')}>Write it</button>
+        </form>
+
+        <ul className="mt-5 flex flex-wrap justify-center gap-2">
+          {SPARKS.map((s) => (
+            <li key={s}>
+              <button type="button" onClick={() => setSeed(s)} className="text-sm text-bone/65 hover:text-white rounded-full border border-white/10 hover:border-white/25 px-3.5 py-1.5">
+                {s}
+              </button>
             </li>
           ))}
         </ul>
+        <p className="mt-10 text-sm text-mute">
+          Want to fine-tune personas, voices and portraits? <a href="/admin" className="underline underline-offset-4 hover:text-bone">Open the full studio</a>.
+        </p>
       </div>
     </section>
   );

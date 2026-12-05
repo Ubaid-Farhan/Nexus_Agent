@@ -61,7 +61,7 @@ export default function Hero({ status, scenarios, onRetry }) {
           ) : (
             <Link to={href('/play', active ? { scenario: active.id } : {})} className={btnClass('primary', 'lg')}>{active ? 'Start a story' : 'Open the player'}</Link>
           )}
-          <a href="#worlds" className={btnClass('quiet', 'lg')}>Browse worlds</a>
+          <Link to="/create" className={btnClass('quiet', 'lg')}>Write your own</Link>
         </div>
 
         {/* Live caption: the seed of whichever world is on screen, set like a film subtitle */}

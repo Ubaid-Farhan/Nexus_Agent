@@ -47,11 +47,9 @@ export function initialsOf(name) {
   return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 }
 
-// Scenario/character accent colours (hex) used for per-story theming and timeline ticks.
-export const ACCENT_HEX = {
-  amber: '#f59e0b', blue: '#4f7cff', slate: '#94a3b8', emerald: '#10b981',
-  rose: '#f43f5e', violet: '#8b5cf6', cyan: '#06b6d4', orange: '#fb923c',
-};
-export function accentFor(name) {
-  return ACCENT_HEX[name] ?? ACCENT_HEX.slate;
+// One accent for the whole public UI. Characters are told apart by portrait and name,
+// not by colour, so the per-character colour set in the studio is ignored here on purpose.
+export const ACCENT = '#e8336d';
+export function accentFor() {
+  return ACCENT;
 }
