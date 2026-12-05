@@ -8,6 +8,7 @@ import { useDialogs } from '../../lib/dialogs';
 import { btnClass } from '../../lib/ui';
 import Art from '../Art';
 import Curtain from './Curtain';
+import StageFx from './StageFx';
 
 const rise = (opened, d) => ({ initial: { opacity: 0, y: 28 }, animate: opened ? { opacity: 1, y: 0 } : {}, transition: { duration: 0.9, delay: d, ease: [0.22, 1, 0.36, 1] } });
 
@@ -49,10 +50,7 @@ export default function Hero({ status, scenarios, onRetry }) {
       </motion.div>
       <div className="absolute inset-0 bg-linear-to-r from-ink via-ink/70 to-ink/10" />
       <div className="absolute inset-0 bg-linear-to-t from-ink via-transparent to-ink/60" />
-      {/* Stage light: a soft cone from above, brightest where the cast stands */}
-      <motion.div aria-hidden="true" className="absolute inset-0 pointer-events-none mix-blend-screen"
-        initial={{ opacity: 0 }} animate={{ opacity: opened ? 1 : 0 }} transition={{ duration: 1.6, delay: 0.8 }}
-        style={{ background: 'radial-gradient(38% 70% at 68% 0%, rgb(255 236 214 / 0.16), transparent 70%)' }} />
+      <StageFx on={opened} />
       <Curtain ready={status !== 'loading'} onOpen={onOpen} />
 
       <div className="relative z-20 mx-auto w-full max-w-6xl px-5 md:px-8 pb-10 md:pb-14 pt-32">
