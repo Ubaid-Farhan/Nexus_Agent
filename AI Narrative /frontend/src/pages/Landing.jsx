@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useScenarios } from '../hooks/useScenarios';
 import Link from '../components/Link';
 import Logo from '../components/Logo';
@@ -8,8 +8,13 @@ import Worlds from '../components/landing/Worlds';
 import Pipeline from '../components/landing/Pipeline';
 import Studio from '../components/landing/Studio';
 import Features from '../components/landing/Features';
+import StartStory from '../components/landing/StartStory';
+import StageDialog from '../components/StageDialog';
+import CreateFlow from '../components/CreateFlow';
+import { DialogContext, useDialogs } from '../lib/dialogs';
 
 function Nav() {
+  const { openCreate } = useDialogs();
   const [solid, setSolid] = useState(false);
   useEffect(() => {
     const on = () => setSolid(window.scrollY > 24);
@@ -25,7 +30,7 @@ function Nav() {
           <a href="#worlds" className="px-3 py-2 text-bone/80 hover:text-white">Worlds</a>
           <a href="#how" className="hidden sm:block px-3 py-2 text-bone/80 hover:text-white">How it works</a>
           <a href="#studio" className="hidden sm:block px-3 py-2 text-bone/80 hover:text-white">Studio</a>
-          <Link to="/create" className={btnClass('primary', 'sm')}>Write a story</Link>
+          <button type="button" onClick={() => openCreate()} className={btnClass('primary', 'sm')}>Write a story</button>
         </div>
       </nav>
     </header>
@@ -35,7 +40,14 @@ function Nav() {
 export default function Landing() {
   const { status, scenarios, retry } = useScenarios();
   useEffect(() => { document.title = 'AI Narrative Engine'; }, []);
+  const [dialog, setDialog] = useState(null); // { kind: 'start' | 'create', id?, seed? }
+  const close = useCallback(() => setDialog(null), []);
+  const dialogs = useMemo(() => ({
+    openStart: (id) => setDialog({ kind: 'start', id }),
+    openCreate: (seed = '') => setDialog({ kind: 'create', seed }),
+  }), []);
   return (
+    <DialogContext.Provider value={dialogs}>
     <div className="bg-ink text-bone">
       <a href="#worlds" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:p-2">Skip to worlds</a>
       <Nav />
@@ -53,6 +65,14 @@ export default function Landing() {
           <Link to="/admin" className="hover:text-bone">Studio</Link>
         </div>
       </footer>
+
+      <StageDialog open={dialog?.kind === 'start'} onClose={close} labelledBy="start-title" wide>
+        <StartStory scenarios={scenarios} initialId={dialog?.id} onWrite={() => dialogs.openCreate()} />
+      </StageDialog>
+      <StageDialog open={dialog?.kind === 'create'} onClose={close} labelledBy="create-title">
+        <CreateFlow key={dialog?.seed ?? ''} initialSeed={dialog?.seed ?? ''} compact />
+      </StageDialog>
     </div>
+    </DialogContext.Provider>
   );
 }

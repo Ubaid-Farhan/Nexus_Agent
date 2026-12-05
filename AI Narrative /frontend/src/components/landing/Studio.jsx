@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { href, navigate } from '../../lib/router';
+import { useDialogs } from '../../lib/dialogs';
 import { btnClass } from '../../lib/ui';
 
 const SPARKS = [
@@ -11,7 +11,8 @@ const SPARKS = [
 // The landing's call to write: a real seed box that carries the text into /create.
 export default function Studio() {
   const [seed, setSeed] = useState('');
-  const go = (e) => { e.preventDefault(); navigate(href('/create', { seed: seed.trim() })); };
+  const { openCreate } = useDialogs();
+  const go = (e) => { e.preventDefault(); openCreate(seed.trim()); };
 
   return (
     <section id="studio" className="relative scroll-mt-16 overflow-hidden border-y border-white/5 bg-night">

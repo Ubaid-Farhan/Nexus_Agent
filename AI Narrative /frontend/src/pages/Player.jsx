@@ -67,7 +67,7 @@ function Ico({ name }) {
 export default function Player({ params }) {
   const [scenarioId, setScenarioId] = useState(params.scenario ?? null);
   const [scenarioInfo, setScenarioInfo] = useState(null);
-  const [language, setLanguage] = useState('urdu');
+  const [language, setLanguage] = useState(params.lang === 'english' ? 'english' : 'urdu');
   const [index, setIndex] = useState(-1);          // -1 intro, 0..n-1 turns, n ending
   const [panel, setPanel] = useState(null);        // 'transcript' | 'backstage' | null
   const [auto, setAuto] = useState(false);
@@ -122,6 +122,15 @@ export default function Player({ params }) {
       setIndex(Number.isInteger(t) && t >= 1 ? Math.min(t, s.turns.length + 1) - 1 : -1);
     });
   }, [params.run, params.turn, loadRun]);
+
+  // ── start straight away when the home page's "Start a story" sent us here (?start=1)
+  const autoStartRef = useRef(false);
+  useEffect(() => {
+    if (params.start !== '1' || params.run || !scenarioId || autoStartRef.current) return;
+    autoStartRef.current = true;
+    window.history.replaceState({}, '', href('/play', { scenario: scenarioId }));
+    startNew(scenarioId, params.lang === 'english' ? 'english' : 'urdu', { onDone: () => setVersion((v) => v + 1) });
+  }, [params.start, params.run, params.lang, scenarioId, startNew]);
 
   useEffect(() => {
     document.title = scenarioInfo?.title ? `${scenarioInfo.title} · AI Narrative Engine` : 'AI Narrative Engine';

@@ -1,36 +1,21 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { VELVET } from './velvet';
 
-const KEY = 'narrative-curtain-seen';
 const EASE = [0.65, 0, 0.35, 1];
 
-// Velvet: vertical pleats (light ridges, dark valleys) with shade falling off top and bottom.
-const VELVET = [
-  'linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent 22%, transparent 68%, rgb(0 0 0 / 0.6))',
-  'repeating-linear-gradient(90deg, #3d0818 0px, #6e1230 18px, #9c1c42 30px, #b72550 35px, #8a1838 44px, #3d0818 62px)',
-].join(',');
 
-function useNarrow() {
-  const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 767px)').matches);
-  useEffect(() => {
-    const m = window.matchMedia('(max-width: 767px)');
-    const h = () => setNarrow(m.matches);
-    m.addEventListener('change', h);
-    return () => m.removeEventListener('change', h);
-  }, []);
-  return narrow;
-}
 
-// Theatre curtain over the hero. First visit of a session: closed, with a title card, and it parts
-// once the worlds are loaded. Afterwards the panels stay gathered at the sides as the stage frame.
+// Theatre curtain over the hero. Every visit to home starts closed, with a title card, and it parts
+// once the worlds are loaded (click to open sooner). Once fully open it is removed from the page.
 export default function Curtain({ ready, onOpen }) {
   const [closedAtStart] = useState(() => {
-    try { return !sessionStorage.getItem(KEY) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
   const [minDone, setMinDone] = useState(false);
   const [capped, setCapped] = useState(false);
   const [skipped, setSkipped] = useState(false);
-  const narrow = useNarrow();
+  const [gone, setGone] = useState(false);
   const open = !closedAtStart || skipped || capped || (ready && minDone);
 
   useEffect(() => {
@@ -42,24 +27,25 @@ export default function Curtain({ ready, onOpen }) {
 
   useEffect(() => {
     if (open) {
-      try { sessionStorage.setItem(KEY, '1'); } catch { /* ignore */ }
       onOpen?.();
-      return undefined;
+      const t = setTimeout(() => setGone(true), 2300);
+      return () => clearTimeout(t);
     }
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
   }, [open, onOpen]);
 
-  const gathered = narrow ? 0 : 0.1;
+  if (!closedAtStart || gone) return null;
+
   const panel = (side) => (
     <motion.div
       key={side}
       className={`absolute top-0 bottom-0 w-[51%] ${side === 'left' ? 'left-0' : 'right-0'}`}
       style={{ background: VELVET, transformOrigin: side, boxShadow: side === 'left' ? 'inset -18px 0 30px -10px rgb(0 0 0 / 0.7)' : 'inset 18px 0 30px -10px rgb(0 0 0 / 0.7)' }}
       initial={false}
-      animate={{ scaleX: open ? gathered : 1 }}
-      transition={{ duration: closedAtStart ? 1.7 : 0, ease: EASE, delay: closedAtStart ? 0.25 : 0 }}
+      animate={{ scaleX: open ? 0 : 1 }}
+      transition={{ duration: 1.7, ease: EASE, delay: 0.25 }}
     >
       {/* gold-free trim: one thin accent line on the meeting edge */}
       <span className={`absolute top-0 bottom-0 w-px bg-gulabi/60 ${side === 'left' ? 'right-0' : 'left-0'}`} />
@@ -74,7 +60,7 @@ export default function Curtain({ ready, onOpen }) {
 
       {/* Valance: a scalloped pelmet across the top of the stage */}
       <motion.div className="absolute inset-x-0 top-0 h-[7vh] min-h-12"
-        initial={false} animate={{ y: open && narrow ? '-100%' : 0 }} transition={{ duration: 1.2, ease: EASE }}
+        initial={false} animate={{ y: open ? '-110%' : 0 }} transition={{ duration: 1.2, ease: EASE, delay: 0.6 }}
         style={{
           background: VELVET,
           WebkitMaskImage: 'radial-gradient(circle at 50% 0, #000 70%, transparent 71%)',

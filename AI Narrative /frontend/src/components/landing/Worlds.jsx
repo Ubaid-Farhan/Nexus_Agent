@@ -4,8 +4,10 @@ import Link from '../../components/Link';
 import { CastStack, Skeleton } from '../ui';
 import { btnClass } from '../../lib/ui';
 import Art from '../Art';
+import { useDialogs } from '../../lib/dialogs';
 
 function Poster({ world }) {
+  const { openStart } = useDialogs();
   const art = world.background_image ? assetUrl(world.background_image) : null;
   const watch = world.completedRuns?.[0];
   return (
@@ -30,7 +32,7 @@ function Poster({ world }) {
         {world.languages?.length > 0 && <p className="text-xs text-mute">{world.languages.map(langLabel).join(' / ')}</p>}
         <div className="mt-auto flex gap-2 pt-1">
           {watch && <Link to={href('/play', { scenario: world.id, run: watch.id })} className={btnClass('primary', 'sm')}>Watch</Link>}
-          <Link to={href('/play', { scenario: world.id })} className={btnClass(watch ? 'quiet' : 'primary', 'sm')}>New run</Link>
+          <button type="button" onClick={() => openStart(world.id)} className={btnClass(watch ? 'quiet' : 'primary', 'sm')}>Start a story</button>
         </div>
       </div>
     </article>
@@ -39,8 +41,9 @@ function Poster({ world }) {
 
 // The empty slot at the end of the shelf: the next world is the visitor's.
 function NextWorld() {
+  const { openCreate } = useDialogs();
   return (
-    <Link to="/create" className="group relative flex flex-col justify-end min-w-[78%] snap-start sm:min-w-0 min-h-[28rem] overflow-hidden rounded-2xl border border-dashed border-white/20 hover:border-gulabi/60 p-6 transition-colors">
+    <button type="button" onClick={() => openCreate()} className="group relative flex flex-col justify-end min-w-[78%] snap-start sm:min-w-0 min-h-[28rem] overflow-hidden rounded-2xl border border-dashed border-white/20 hover:border-gulabi/60 p-6 transition-colors">
       <Art src="/art/next-world.jpg" loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-40 transition-transform duration-700 group-hover:scale-[1.03]" fallbackClass="hidden" />
       <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/60 to-transparent" />
       <div className="relative">
@@ -48,7 +51,7 @@ function NextWorld() {
         <p className="mt-2 text-bone/70">Write two lines. Get a cast, a setting and a story in about a minute.</p>
         <span className={`mt-5 inline-flex ${btnClass('primary', 'sm')}`}>Write a story</span>
       </div>
-    </Link>
+    </button>
   );
 }
 

@@ -2,9 +2,9 @@ import { useCallback, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { assetUrl } from '../../lib/api';
 import { useParallax } from '../../lib/useParallax';
-import { href } from '../../lib/router';
 import Link from '../../components/Link';
 import { CastStack, Skeleton } from '../ui';
+import { useDialogs } from '../../lib/dialogs';
 import { btnClass } from '../../lib/ui';
 import Art from '../Art';
 import Curtain from './Curtain';
@@ -20,25 +20,32 @@ function firstSentence(text = '') {
 export default function Hero({ status, scenarios, onRetry }) {
   const [i, setI] = useState(0);
   const [opened, setOpened] = useState(false);
+  const { openStart, openCreate } = useDialogs();
   const onOpen = useCallback(() => setOpened(true), []);
   const parallax = useParallax(16);
   const worlds = scenarios;
   const active = worlds[i % Math.max(worlds.length, 1)];
 
   const art = active?.background_image ? assetUrl(active.background_image) : null;
-  const watchable = active?.completedRuns?.[0];
 
   return (
     <section className="relative min-h-svh flex flex-col justify-end overflow-hidden bg-night" aria-label="Introduction" onMouseMove={parallax.onMove}>
       <motion.div className="absolute inset-0" style={parallax.style}>
+        {/* Lights up: when the curtain parts the stage starts dark and close, then the camera
+            settles back as the lights come up. Changing world dims and relights the stage. */}
+        <motion.div className="absolute inset-0"
+          initial={{ scale: 1.18, filter: 'brightness(0.15) saturate(0.6)' }}
+          animate={opened ? { scale: 1, filter: 'brightness(1) saturate(1)' } : {}}
+          transition={{ duration: 3.2, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}>
         <AnimatePresence mode="sync">
-          {/* The new world fades in over the old one, so the picture never dips to black */}
           <motion.div key={active?.id ?? 'none'} className="absolute inset-0"
-            initial={{ opacity: 0, filter: 'blur(14px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 1, transition: { duration: 1.6 } }}
-            transition={{ duration: 1.4, ease: 'easeOut' }}>
+            initial={{ opacity: 0, scale: 1.06, filter: 'brightness(0.2)' }} animate={{ opacity: 1, scale: 1, filter: 'brightness(1)' }}
+            exit={{ opacity: 1, filter: 'brightness(0.2)', transition: { duration: 0.7 } }}
+            transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}>
             <Art src={art} className="w-full h-full object-cover" fallbackClass="bg-linear-to-br from-gulabi-deep/40 via-dusk to-ink" />
           </motion.div>
         </AnimatePresence>
+        </motion.div>
       </motion.div>
       <div className="absolute inset-0 bg-linear-to-r from-ink via-ink/70 to-ink/10" />
       <div className="absolute inset-0 bg-linear-to-t from-ink via-transparent to-ink/60" />
@@ -57,12 +64,8 @@ export default function Hero({ status, scenarios, onRetry }) {
         </motion.p>
 
         <motion.div {...rise(opened, 1.2)} className="mt-8 flex flex-wrap gap-3">
-          {watchable ? (
-            <Link to={href('/play', { scenario: active.id, run: watchable.id })} className={btnClass('primary', 'lg')}>Watch a story</Link>
-          ) : (
-            <Link to={href('/play', active ? { scenario: active.id } : {})} className={btnClass('primary', 'lg')}>{active ? 'Start a story' : 'Open the player'}</Link>
-          )}
-          <Link to="/create" className={btnClass('quiet', 'lg')}>Write your own</Link>
+          <button type="button" onClick={() => openStart(active?.id)} className={btnClass('primary', 'lg')}>Start a story</button>
+          <button type="button" onClick={() => openCreate()} className={btnClass('quiet', 'lg')}>Write your own</button>
         </motion.div>
 
         {/* Live caption: the seed of whichever world is on screen, set like a film subtitle */}
