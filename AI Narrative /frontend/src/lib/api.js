@@ -1,4 +1,5 @@
-export const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+// Empty = same origin (Vite proxies /api to the API in dev). Set VITE_API_URL to call a separate API host.
+export const API_BASE = import.meta.env.VITE_API_URL ?? "";
 
 // Images uploaded from the admin panel are served by the API ("/api/..."); others live in /public.
 export function assetUrl(path) {
@@ -22,4 +23,35 @@ export const CHARACTER_COLORS = {
 
 export function colorsFor(name) {
   return CHARACTER_COLORS[name] ?? CHARACTER_COLORS.slate;
+}
+
+// ── Data helpers (frontend-only; all endpoints already exist) ──
+export async function getJson(path, signal) {
+  const res = await fetch(`${API_BASE}${path}`, { signal });
+  if (!res.ok) throw new Error(`Request failed (${res.status})`);
+  return res.json();
+}
+
+export function langLabel(language) {
+  return language === 'english' ? 'English' : 'Roman Urdu';
+}
+
+export function formatDate(iso) {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  } catch { return ''; }
+}
+
+export function initialsOf(name) {
+  return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+}
+
+// Scenario/character accent colours (hex) used for per-story theming and timeline ticks.
+export const ACCENT_HEX = {
+  amber: '#f59e0b', blue: '#4f7cff', slate: '#94a3b8', emerald: '#10b981',
+  rose: '#f43f5e', violet: '#8b5cf6', cyan: '#06b6d4', orange: '#fb923c',
+};
+export function accentFor(name) {
+  return ACCENT_HEX[name] ?? ACCENT_HEX.slate;
 }
